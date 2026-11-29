@@ -15,7 +15,7 @@ export interface ResultadoAgregar {
 // Función flecha exportada; nombre en camelCase y con verbo de acción
 export const agregarTarea = (
     tareas: readonly Tarea[], // Lista actual: "readonly" promete no mutarla
-    datos: Omit<DatosTarea, "id">, // Datos del usuario: DatosTarea sin id
+    datos: Omit<DatosTarea, "id" | "creacion" | "ultimaEdicion">, // Datos del usuario: DatosTarea sin id
     ahora: Date // Fecha inyectada: así el constructor no llama a new Date()
 ): ResultadoAgregar => {
     const id = randomUUID(); // Único punto impuro: genera el id acá (capa de negocio)
@@ -42,7 +42,7 @@ export const eliminarTarea = (
             : tarea // No: se conserva igual (misma referencia)
     );
 
-export const editarTarea = (
+   export const editarTarea = (
     tareas: readonly Tarea[], // Lista de solo lectura
     id: string, // Id de la tarea a editar
     cambios: CambiosTarea, // Cambios parciales
@@ -54,7 +54,7 @@ export const editarTarea = (
             : tarea // No: se conserva igual
     );
 
-export const filtrarActivas = (
+  export const filtrarActivas = (
     tareas: readonly Tarea[] // Lista de solo lectura: promete no mutarla
 ): readonly Tarea[] => // Devuelve otra lista de solo lectura, misma inmutabilidad que la entrada
     tareas.filter( // filter recorre la lista y devuelve una NUEVA con solo los elementos que dan true
@@ -72,3 +72,4 @@ export const obtenerTareasParaMostrar = (
         lista => ordenarTareas(lista, comparador) // máquina 2: ordena lo que quedó
     );
 
+    

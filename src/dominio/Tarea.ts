@@ -1,15 +1,17 @@
-import type { DatosTarea, EstadoTarea, DificultadTarea,CambiosTarea} from "./Tipos.js"; // (corregido) Importa solo tipos desde tipos.ts; ya no se importa randomUUID
-
+import type { DatosTarea, EstadoTarea, CambiosTarea } from "./Tipos.js";
+import type { Dificultad } from "./dificultad/Dificultad.js"; // solo tipo: para declarar el campo
+import { Facil } from "./dificultad/Facil.js";                // import normal: se usa con "new" como valor por defecto
 export class Tarea { // Declara la clase Tarea en POO basada en clases
     readonly id: string; // ID único (UUID); readonly evita reasignarlo desde afuera
     readonly titulo: string; // Título de la tarea (solo lectura)
     readonly descripcion: string | null; // Descripción o null (solo lectura)
     readonly estado: EstadoTarea; // Estado actual de la tarea (solo lectura)
     readonly vencimiento: string | null; // Fecha/texto de vencimiento o null (solo lectura)
-    readonly dificultad: DificultadTarea; // Dificultad de la tarea (solo lectura)
+    readonly dificultad: Dificultad;   // objeto que sabe su nombre y su peso
     readonly creacion: Date; // Momento en que se creó la tarea (solo lectura)
     readonly ultimaEdicion: Date; // Momento del último cambio (solo lectura)
     readonly eliminada: boolean; // true si está dada de baja lógicamente, false si está activa
+    readonly relacionadas: readonly string[]; // ids de las tareas relacionadas (solo ids, no tareas completas)
 
     constructor(datos: DatosTarea) { // Se ejecuta al hacer new Tarea(datos)
         this.id = datos.id; // (corregido) Conserva el id recibido; no genera ninguno
@@ -17,10 +19,12 @@ export class Tarea { // Declara la clase Tarea en POO basada en clases
         this.descripcion = datos.descripcion ?? null; // Si datos.descripcion es null/undefined, usa null
         this.estado = datos.estado ?? "Pendiente"; // Si no viene estado, usa "Pendiente" por defecto
         this.vencimiento = datos.vencimiento ?? null; // Si no viene vencimiento, usa null
-        this.dificultad = datos.dificultad ?? "Fácil"; // Si no viene dificultad, usa "Fácil"
-        this.creacion = datos.creacion ?? new Date(); // Si no viene creacion, toma la fecha/hora actual
-        this.ultimaEdicion = datos.ultimaEdicion ?? new Date(); // Si no viene ultimaEdicion, toma la fecha/hora actual
+        this.dificultad = datos.dificultad ?? new Facil();   // si no vino, un objeto Facil (antes era el texto "Fácil")
+     // Si no viene creacion, toma la fecha/hora actual
+        this.creacion = datos.creacion;
+	   this.ultimaEdicion = datos.ultimaEdicion; // Si no viene ultimaEdicion, toma la fecha/hora actual
         this.eliminada = datos.eliminada ?? false; // Si no viene eliminada, empieza en false (activa)
+        this.relacionadas = datos.relacionadas ?? [];   // si no vino, una lista vacía (sin relaciones)
     }
 
        marcarEliminada(ahora: Date): Tarea { // Recibe la fecha actual desde afuera: ya no depende del reloj del sistema

@@ -1,7 +1,6 @@
 // Importo Tarea solo como tipo (no la uso con "new" acá), por eso "import type"
 import type { Tarea } from "../dominio/Tarea.js";
-// Importo el tipo de las dificultades ("Fácil" | "Media" | "Difícil") para armar la tabla de pesos
-import type { DificultadTarea } from "../dominio/Tipos.js";
+
 
 // Comparador = una función que recibe 2 tareas (a y b) y devuelve un número
 // número negativo -> "a" va antes que "b"
@@ -12,15 +11,6 @@ export type Comparador = (a: Tarea, b: Tarea) => number;
 // Fecha "falsa" muy lejana para las tareas SIN vencimiento 
 // así quedan siempre al final cuando ordenamos por vencimiento
 const SIN_VENCIMIENTO = "9999-12-31";
-
-// Tabla que traduce cada dificultad a un número, para poder compararlas
-// (si las comparara como texto, "Difícil" quedaría antes que "Fácil" por el abecedario)
-// Record obliga a poner TODAS las dificultades, si falta una, tsc da error
-const ORDEN_DIFICULTAD: Record<DificultadTarea, number> = {
-    "Fácil": 1,   // la más fácil pesa menos, va primero
-    "Media": 2,   // peso del medio
-    "Difícil": 3  // la más difícil pesa más, va última
-};
 
 // Comparador por título (alfabético, de la A a la Z)
 export const porTitulo: Comparador = (a, b) =>
@@ -41,9 +31,10 @@ export const porVencimiento: Comparador = (a, b) =>
 
 // Comparador por dificultad (de la más fácil a la más difícil)
 export const porDificultad: Comparador = (a, b) =>
-    // busco el número de cada dificultad en la tabla y los resto
-    ORDEN_DIFICULTAD[a.dificultad] - ORDEN_DIFICULTAD[b.dificultad];
-
+    // ya no busco en una tabla: le pido a la dificultad de "a" que se compare con la de "b"
+    // el peso vive en las clases Facil, Media y Dificil (polimorfismo)
+    a.dificultad.comparar(b.dificultad);
+    
 // Recibe un comparador y devuelve otro con el orden al revés (para orden descendente)
 export const invertir = (comparador: Comparador): Comparador =>
     // devuelve una función nueva que llama al comparador original con a y b intercambiados
