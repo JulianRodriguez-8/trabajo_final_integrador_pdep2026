@@ -52,7 +52,7 @@ export class Tarea { // Declara la clase Tarea en POO basada en clases
         });
     }
     
-     estaActiva(): boolean {      // ← pegalo acá
+     estaActiva(): boolean {     
         return !this.eliminada;
     }
 }

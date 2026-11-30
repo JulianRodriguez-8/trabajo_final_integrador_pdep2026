@@ -2,7 +2,8 @@ import { randomUUID } from "node:crypto"; // Trae la función que genera UUIDs (
 import type { DatosTarea, CambiosTarea } from "../dominio/Tipos.js"; // Solo tipo: desaparece al compilar. Ojo: el nombre del archivo debe coincidir con el real (tipos / Tipos)
 import { Tarea } from "../dominio/Tarea.js"; // Import normal: la clase se usa con "new" en ejecución
 import { pipe } from "./composicion.js";
-import { ordenarTareas,Comparador } from "./Ordenamiento.js";
+import { ordenarTareas } from "./ordenamiento.js";    // la función: es un valor, import normal
+import type { Comparador } from "./ordenamiento.js";  // el tipo: import type, desaparece al compilar
 
 
 // Lo que devuelve agregarTarea: dos cosas juntas en un objeto
