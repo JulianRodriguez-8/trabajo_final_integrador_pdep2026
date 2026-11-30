@@ -1,9 +1,11 @@
 import { randomUUID } from "node:crypto"; // Trae la función que genera UUIDs (único punto impuro del módulo)
-import type { DatosTarea, CambiosTarea } from "../dominio/Tipos.js"; // Solo tipo: desaparece al compilar. Ojo: el nombre del archivo debe coincidir con el real (tipos / Tipos)
+
 import { Tarea } from "../dominio/Tarea.js"; // Import normal: la clase se usa con "new" en ejecución
 import { pipe } from "./composicion.js";
 import { ordenarTareas } from "./ordenamiento.js";    // la función: es un valor, import normal
 import type { Comparador } from "./ordenamiento.js";  // el tipo: import type, desaparece al compilar
+// Antes: import type { DatosTarea, CambiosTarea } from "../dominio/Tipos.js";
+import type { DatosTarea, CambiosTarea, EstadoTarea } from "../dominio/Tipos.js"; // EstadoTarea = "Pendiente" | "En curso" | "Terminada" | "Cancelada"
 
 
 // Lo que devuelve agregarTarea: dos cosas juntas en un objeto
@@ -74,3 +76,22 @@ export const obtenerTareasParaMostrar = (
     );
 
     
+    // Devuelve las tareas cuyo título CONTIENE el texto buscado, sin importar mayúsculas
+export const buscarPorTitulo = (
+    tareas: readonly Tarea[], // lista de entrada, "readonly" = promete no modificarla
+    texto: string             // lo que escribió el usuario, ej: "pan"
+): readonly Tarea[] =>        // devuelve otra lista de solo lectura (más corta o igual)
+    tareas.filter(tarea =>    // filter se queda solo con las tareas para las que la flecha da true
+        tarea.titulo
+            .toLowerCase()                 // paso el título a minúsculas: "Comprar PAN" -> "comprar pan"
+            .includes(texto.toLowerCase()) // ¿contiene el texto (también en minúsculas)? true o false
+    );
+
+// Devuelve las tareas que tienen EXACTAMENTE el estado pedido
+export const filtrarPorEstado = (
+    tareas: readonly Tarea[], // lista de entrada
+    estado: EstadoTarea       // no es un string libre: solo vale uno de los 4 estados
+): readonly Tarea[] =>        // devuelve otra lista de solo lectura
+    tareas.filter(tarea =>    // me quedo con las tareas...
+        tarea.estado === estado // ...cuyo estado es igual al pedido (=== compara sin convertir tipos)
+    );
