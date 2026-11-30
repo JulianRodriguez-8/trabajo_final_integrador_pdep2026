@@ -1,1 +1,26 @@
-[]
+[
+  {
+    "id": "1",
+    "titulo": "Comprar PAN",
+    "descripcion": null,
+    "estado": "Pendiente",
+    "vencimiento": null,
+    "dificultad": "Difícil",
+    "creacion": "2026-11-30T00:00:00.000Z",
+    "ultimaEdicion": "2026-11-30T00:00:00.000Z",
+    "eliminada": false,
+    "relacionadas": []
+  },
+  {
+    "id": "2",
+    "titulo": "Estudiar",
+    "descripcion": null,
+    "estado": "Terminada",
+    "vencimiento": null,
+    "dificultad": "Fácil",
+    "creacion": "2026-11-30T00:00:00.000Z",
+    "ultimaEdicion": "2026-11-30T00:00:00.000Z",
+    "eliminada": false,
+    "relacionadas": []
+  }
+]
