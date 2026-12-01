@@ -5,12 +5,12 @@ import readlineSync from "readline-sync";
 import { tituloValido, descripcionValida, esFechaValida } from "../validaciones/validaciones.js";
 
 // Convierte un texto vacío en null: las tareas guardan null cuando falta un dato opcional
-// Existe para no repetir este ternario en descripción y en vencimiento
+// Existe para no repetir este ternario en varios lados
 const aNullSiVacio = (texto: string): string | null =>
     texto === "" ? null : texto; // si no escribió nada devuelve null; si no, el mismo texto
 
 // BASE: pregunta una y otra vez hasta que el texto cumpla la regla que le pasen
-// Es la única que tiene el bucle: las demás la reutilizan (así no se duplica código)
+// Es la única que tiene el bucle de texto: las demás la reutilizan (así no se duplica código)
 const pedirTextoValido = (
     pregunta: string,                         // lo que se le muestra al usuario
     esValido: (texto: string) => boolean,     // la regla: es un casillero que se llena con una función
@@ -29,47 +29,74 @@ const pedirTextoValido = (
     }
 };
 
+// Igual que la base, pero dejar el campo vacío (Enter) es válido y devuelve null
+// Sirve para campos opcionales y para "no cambiar" al editar
+export const pedirTextoOpcional = (
+    pregunta: string,                         // lo que se le muestra al usuario
+    esValido: (texto: string) => boolean,     // la regla que se aplica SOLO si escribió algo
+    mensajeError: string                      // qué decirle si se equivocó
+): string | null =>
+    aNullSiVacio(                             // si quedó vacío, lo convierto en null
+        pedirTextoValido(
+            pregunta,
+            // la regla es una flecha: "vacío O cumple la regla de verdad"
+            // así Enter siempre pasa, y cualquier otra cosa se valida como siempre
+            texto => texto === "" || esValido(texto),
+            mensajeError
+        )
+    );
+
 // Pide el título: obligatorio y de largo razonable
 export const pedirTitulo = (): string =>
     pedirTextoValido(
         "Título: ",
         tituloValido, // la función SIN paréntesis: se pasa la regla, no su resultado
-        "El título no puede estar vacío ni ser demasiado largo." // sin números escritos: si el límite cambia, este mensaje sigue siendo cierto
+        "El título no puede estar vacío ni ser demasiado largo." // sin números escritos: si el límite cambia, el mensaje sigue siendo cierto
     );
 
 // Pide la descripción: opcional (si aprieta solo Enter, queda null)
 export const pedirDescripcion = (): string | null =>
-    aNullSiVacio( // si lo escrito quedó vacío, lo convierto en null
-        pedirTextoValido(
-            "Descripción (Enter para dejarla vacía): ",
-            descripcionValida, // acepta el texto vacío (mide 0), por eso es opcional
-            "La descripción es demasiado larga."
-        )
+    pedirTextoOpcional(
+        "Descripción (Enter para dejarla vacía): ",
+        descripcionValida,
+        "La descripción es demasiado larga."
     );
 
 // Pide el vencimiento: opcional, pero si lo escribe tiene que ser una fecha real AAAA-MM-DD
 export const pedirVencimiento = (): string | null =>
-    aNullSiVacio(
-        pedirTextoValido(
-            "Vencimiento AAAA-MM-DD (Enter si no tiene): ",
-            // esFechaValida("") da false, pero acá vacío SÍ vale (es opcional)
-            // por eso la regla es una flecha: "vacío O fecha válida"
-            texto => texto === "" || esFechaValida(texto),
-            "Fecha inválida. Usá el formato AAAA-MM-DD con una fecha real, ej: 2026-12-31."
-        )
+    pedirTextoOpcional(
+        "Vencimiento AAAA-MM-DD (Enter si no tiene): ",
+        esFechaValida,
+        "Fecha inválida. Usá el formato AAAA-MM-DD con una fecha real, ej: 2026-12-31."
     );
 
 // Pide un número y devuelve lo que hay en la tabla para ese número (estado, dificultad, comparador...)
-// <T> es el comodín de tipo (como en pipe): con Record<number, EstadoTarea> devuelve un EstadoTarea,
-// con Record<number, Dificultad> devuelve una Dificultad. Una sola función sirve para las tres tablas
+// <T> es el comodín de tipo (como en pipe): una sola función sirve para todas las tablas
 export const pedirOpcion = <T>(pregunta: string, opciones: Record<number, T>): T => {
     while (true) {
         // questionInt() ya repite sola la pregunta si el usuario escribe algo que no es un número entero
         const opcion = readlineSync.questionInt(pregunta);
-        
-       if (opciones[opcion] !== undefined) {
+        // CAMBIÓ: antes usaba "in". Ahora busco el valor en la tabla; si esa clave no existe, da undefined
+        // Comprobarlo evita que un 9 devuelva undefined sin avisar
+        if (opciones[opcion] !== undefined) {
             return opciones[opcion]; // la opción existe: devuelvo lo que hay en la tabla
         }
         console.log("Opción inválida. Probá de nuevo."); // no existe: aviso y repito
+    }
+};
+
+// Igual que pedirOpcion, pero el 0 significa "no cambiar" y devuelve null
+// T | null = "o el valor de la tabla, o nada"
+export const pedirOpcionOpcional = <T>(pregunta: string, opciones: Record<number, T>): T | null => {
+    while (true) {
+        const opcion = readlineSync.questionInt(pregunta);
+        if (opcion === 0) {
+            return null; // eligió "no cambiar": no es un error, es una respuesta normal
+        }
+        // CAMBIÓ: antes usaba "in". Misma comprobación que en pedirOpcion
+        if (opciones[opcion] !== undefined) {
+            return opciones[opcion]; // la opción existe: devuelvo su valor
+        }
+        console.log("Opción inválida. Probá de nuevo."); // ni 0 ni una clave de la tabla: aviso y repito
     }
 };

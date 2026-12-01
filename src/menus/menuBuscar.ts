@@ -68,9 +68,11 @@ export const ejecutarMenuBuscar = (tareas: readonly Tarea[]): void => {
     console.log("1. Por título\n2. Por estado\n0. Volver");
     const opcion = readlineSync.questionInt("Opción: ");
 
+    // CAMBIÓ: antes usaba "in". BUSCADORES[opcion] da la función de esa opción, o undefined si no existe
+    // El 0 y cualquier número inválido caen acá y vuelven
     if (BUSCADORES[opcion] === undefined) {
-    return;
-}
+        return;
+    }
 
     // BUSCADORES[opcion] es la función; los paréntesis con (tareas) la EJECUTAN y dan el resultado
     const encontradas = BUSCADORES[opcion](tareas);
