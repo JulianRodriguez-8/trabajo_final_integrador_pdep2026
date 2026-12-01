@@ -66,8 +66,8 @@ export const pedirOpcion = <T>(pregunta: string, opciones: Record<number, T>): T
     while (true) {
         // questionInt() ya repite sola la pregunta si el usuario escribe algo que no es un número entero
         const opcion = readlineSync.questionInt(pregunta);
-        // "in" responde si esa clave existe en la tabla: evita que un 9 devuelva undefined sin avisar
-        if (opcion in opciones) {
+        
+       if (opciones[opcion] !== undefined) {
             return opciones[opcion]; // la opción existe: devuelvo lo que hay en la tabla
         }
         console.log("Opción inválida. Probá de nuevo."); // no existe: aviso y repito
