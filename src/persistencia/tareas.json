@@ -1,25 +1,25 @@
 [
   {
-    "id": "1",
-    "titulo": "Comprar PAN",
+    "id": "0ab6c1af-0da2-452a-b35d-a4e160508035",
+    "titulo": "aracnifobic",
     "descripcion": null,
     "estado": "Pendiente",
     "vencimiento": null,
-    "dificultad": "Difícil",
-    "creacion": "2026-11-30T00:00:00.000Z",
-    "ultimaEdicion": "2026-11-30T00:00:00.000Z",
+    "dificultad": "Fácil",
+    "creacion": "2026-12-03T01:43:26.465Z",
+    "ultimaEdicion": "2026-12-03T01:43:26.465Z",
     "eliminada": false,
     "relacionadas": []
   },
   {
-    "id": "2",
-    "titulo": "Estudiar",
-    "descripcion": null,
-    "estado": "Terminada",
+    "id": "6375687a-3670-4dbc-9ffa-1ef08cae2e86",
+    "titulo": "a",
+    "descripcion": "a",
+    "estado": "Pendiente",
     "vencimiento": null,
-    "dificultad": "Fácil",
-    "creacion": "2026-11-30T00:00:00.000Z",
-    "ultimaEdicion": "2026-11-30T00:00:00.000Z",
+    "dificultad": "Media",
+    "creacion": "2026-12-03T01:47:39.233Z",
+    "ultimaEdicion": "2026-12-03T01:47:39.233Z",
     "eliminada": false,
     "relacionadas": []
   }

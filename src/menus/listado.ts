@@ -17,7 +17,7 @@ export const elegirTarea = (tareas: readonly Tarea[]): Tarea | null => {
     // while (true) con return adentro: corta la función sin necesitar break (igual que en prompts.ts)
     while (true) {
         // questionInt repite sola la pregunta si el usuario escribe algo que no es un número entero
-        const numero = readlineSync.questionInt("Elegí una tarea por su número: ");
+        const numero = readlineSync.questionInt("Elegi una tarea por su numero: ");
 
         if (numero === 0) {
             return null; // eligió volver: no es un error, es una respuesta normal, por eso null y no una excepción
@@ -25,6 +25,6 @@ export const elegirTarea = (tareas: readonly Tarea[]): Tarea | null => {
         if (numero >= 1 && numero <= tareas.length) { // ¿el número está dentro de la lista?
             return tareas[numero - 1]; // al revés que antes: la posición 3 del usuario es tareas[2]
         }
-        console.log("Número inválido. Probá de nuevo."); // fuera de rango: aviso y el while da otra vuelta
+        console.log("Número inváslido. Probá de nuevo."); // fuera de rango: aviso y el while da otra vuelta
     }
 };
