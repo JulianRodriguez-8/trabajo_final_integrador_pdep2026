@@ -1,282 +1,154 @@
-[Archivo2_AnexoSQL_VientoYRemo (1).txt](https://github.com/user-attachments/files/35774691/Archivo2_AnexoSQL_VientoYRemo.1.txt)
-﻿# trabajo_final_integrador_pdep2026
--- Bases de Datos 2026 · Trabajo Integrador
--- Realidad 4: Complejo Náutico Deportivo "Viento y Remo"
--- Ignacio Miguel Bertola, Enzo Ceballos
---
--- En SQL los nombres del modelo relacional usan guion bajo (E-DNI pasa a E_DNI)
--- y la relación Enseña se llama Ensena.
+Gestor de Tareas
 
+Trabajo Práctico Integrador de Paradigmas de Programación.
 
--- 1. Esquema de la base de datos
+Aplicación de consola en TypeScript para gestionar una lista de tareas. Está resuelta combinando programación estructurada, orientada a objetos, funcional y una parte mínima de programación lógica, cada una aplicada donde mejor encaja.
 
-CREATE DATABASE VientoYRemo;
-USE VientoYRemo;
+Integrantes: (completar)
+Docente: (completar)
+Comisión / año: (completar)
 
-CREATE TABLE Disciplinas (
-  D_Cod                  INT          NOT NULL PRIMARY KEY,
-  D_Nombre               VARCHAR(60)  NOT NULL UNIQUE,
-  D_RequiereHabilitacion VARCHAR(5)   NOT NULL,
-  CHECK (D_RequiereHabilitacion IN ('Sí', 'No'))
-);
+Requisitos
+Node.js 22 o superior
+npm
+Instalación y ejecución
+bash
+npm install
+npm run dev        # ejecuta src/index.ts directamente con tsx
 
-CREATE TABLE Equipamientos (
-  EQ_Cod         INT          NOT NULL PRIMARY KEY,
-  EQ_Nombre      VARCHAR(60)  NOT NULL UNIQUE,
-  EQ_Descripcion VARCHAR(200) NOT NULL
-);
+Para compilar y ejecutar la versión compilada:
 
-CREATE TABLE Sectores (
-  S_Cod       INT         NOT NULL PRIMARY KEY,
-  S_NroMuelle INT         NOT NULL,
-  S_Es        VARCHAR(10) NOT NULL,
-  CHECK (S_Es IN ('Abierto', 'Cubierto'))
-);
+bash
+npm run build      # genera la carpeta dist/
+npm start          # ejecuta dist/index.js
+Notas importantes
+Ejecutar siempre desde la raíz del proyecto. La ruta del archivo de datos (src/persistencia/tareas.json) es relativa a la carpeta desde donde se lanza el comando.
+Windows / PowerShell: si PowerShell bloquea los scripts, usar npm.cmd y npx.cmd en lugar de npm y npx.
+Windows / caracteres especiales: si en la consola se ven símbolos raros en lugar de tildes o estrellas (★☆☆), ejecutar chcp 65001 en esa terminal antes de correr el programa.
+El archivo tareas.json debe contener como mínimo []. Un archivo completamente vacío no es JSON válido.
+Funcionalidades
+Funcionalidad	Módulo principal	En el menú
+Agregar tarea (con ID único UUID)	funcional/gestionTareas.ts	Sí
+Ver tareas, con orden elegible	funcional/ordenamiento.ts	Sí
+Buscar por título o por estado	funcional/gestionTareas.ts	Sí
+Editar tarea	funcional/gestionTareas.ts	Sí
+Eliminar tarea (eliminación lógica, con confirmación)	funcional/gestionTareas.ts	Sí
+Persistencia en tareas.json	persistencia/	Automática
+Estadísticas por estado y por dificultad	funcional/estadisticas.ts	Pendiente de conectar
+Consultas: vencidas, prioridad alta, relacionadas	logica/reglas.ts	Pendiente de conectar
+Relacionar tareas entre sí	funcional/gestionTareas.ts (editarTarea)	Pendiente de conectar
 
-CREATE TABLE SectoresAbiertos (
-  S_Cod          INT         NOT NULL PRIMARY KEY,
-  SA_ZonaCosta   VARCHAR(60) NOT NULL,
-  SA_Orientacion VARCHAR(10) NOT NULL,
-  FOREIGN KEY (S_Cod) REFERENCES Sectores(S_Cod),
-  CHECK (SA_Orientacion IN ('Norte', 'Sur', 'Este', 'Oeste'))
-);
+Las funciones marcadas como pendientes ya están escritas y probadas por separado en su módulo. Falta únicamente agregar su opción al menú principal.
 
-CREATE TABLE SectoresCubiertos (
-  S_Cod          INT NOT NULL PRIMARY KEY,
-  EQ_Cod_Dispone INT NOT NULL,
-  FOREIGN KEY (S_Cod) REFERENCES Sectores(S_Cod),
-  FOREIGN KEY (EQ_Cod_Dispone) REFERENCES Equipamientos(EQ_Cod)
-);
+Orden de las tareas
 
-CREATE TABLE Entrenadores (
-  E_DNI             INT         NOT NULL PRIMARY KEY,
-  E_NombreCompleto  VARCHAR(80) NOT NULL,
-  E_NroHabilitacion INT,
-  S_Cod_TieneSector INT         NOT NULL,
-  FOREIGN KEY (S_Cod_TieneSector) REFERENCES Sectores(S_Cod)
-);
+Se puede ordenar por título, fecha de vencimiento, fecha de creación o dificultad. Las tareas sin vencimiento quedan al final cuando se ordena por esa fecha.
 
-CREATE TABLE Ensena (
-  E_DNI_Ensena INT NOT NULL,
-  D_Cod_Ensena INT NOT NULL,
-  PRIMARY KEY (E_DNI_Ensena, D_Cod_Ensena),
-  FOREIGN KEY (E_DNI_Ensena) REFERENCES Entrenadores(E_DNI),
-  FOREIGN KEY (D_Cod_Ensena) REFERENCES Disciplinas(D_Cod)
-);
+Dificultad con símbolos
 
-CREATE TABLE Turnos (
-  T_Cod    INT         NOT NULL PRIMARY KEY,
-  T_Dia    VARCHAR(15) NOT NULL,
-  T_Franja VARCHAR(10) NOT NULL,
-  UNIQUE (T_Dia, T_Franja),
-  CHECK (T_Dia IN ('Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado', 'Domingo')),
-  CHECK (T_Franja IN ('Mañana', 'Tarde'))
-);
+La dificultad se muestra con estrellas: ★☆☆ (Fácil), ★★☆ (Media) y ★★★ (Difícil).
 
-CREATE TABLE CubreTurno (
-  E_DNI_CubreTurno INT NOT NULL,
-  T_Cod_CubreTurno INT NOT NULL,
-  PRIMARY KEY (E_DNI_CubreTurno, T_Cod_CubreTurno),
-  FOREIGN KEY (E_DNI_CubreTurno) REFERENCES Entrenadores(E_DNI),
-  FOREIGN KEY (T_Cod_CubreTurno) REFERENCES Turnos(T_Cod)
-);
+Última edición
 
-CREATE TABLE Socios (
-  SO_DNI            INT         NOT NULL PRIMARY KEY,
-  SO_NombreCompleto VARCHAR(80) NOT NULL,
-  SO_Telefono       INT         NOT NULL
-);
+Cada tarea guarda la fecha de su última modificación. Al crearla coincide con la fecha de creación, y se actualiza en cada edición o eliminación.
 
-CREATE TABLE Reservas (
-  R_Cod         INT  NOT NULL PRIMARY KEY,
-  R_Fecha       DATE NOT NULL,
-  R_Hora        TIME NOT NULL,
-  SO_DNI_Asiste INT  NOT NULL,
-  E_DNI_Dicta   INT  NOT NULL,
-  UNIQUE (R_Fecha, R_Hora, SO_DNI_Asiste),
-  FOREIGN KEY (SO_DNI_Asiste) REFERENCES Socios(SO_DNI),
-  FOREIGN KEY (E_DNI_Dicta) REFERENCES Entrenadores(E_DNI)
-);
+Estructura del proyecto
+src/
+├── index.ts                  Arranque, menú principal y guardado
+├── dominio/                  Modelo (orientado a objetos)
+│   ├── Tarea.ts                Entidad inmutable
+│   ├── Tipos.ts                Tipos: estado, datos de tarea, cambios
+│   └── dificultad/             Jerarquía de dificultades
+│       ├── Dificultad.ts         Clase abstracta
+│       ├── Facil.ts
+│       ├── Media.ts
+│       └── Dificil.ts
+├── funcional/                Operaciones puras sobre la lista
+│   ├── gestionTareas.ts        Agregar, eliminar, editar, filtrar, buscar
+│   ├── ordenamiento.ts         Comparadores y ordenamiento
+│   ├── estadisticas.ts         Total, cantidades y porcentajes
+│   └── composicion.ts          pipe (composición de funciones)
+├── validaciones/             Validación de entradas
+│   └── validaciones.ts
+├── logica/                   Reglas y consultas (parte lógica, mínima)
+│   └── reglas.ts
+├── persistencia/             Lectura y escritura en disco
+│   ├── serializacion.ts        Tarea <-> JSON (puro)
+│   ├── repositorioTareas.ts    Leer y escribir el archivo (impuro)
+│   └── tareas.json             Datos guardados
+└── menus/                    Presentación (consola)
+    ├── formato.ts              Convierte tareas y estadísticas en texto
+    ├── opciones.ts             Tablas número -> estado, dificultad, orden
+    ├── prompts.ts              Pide datos al usuario y los valida
+    ├── listado.ts              Lista numerada y elección de una tarea
+    ├── menuAgregar.ts
+    ├── menuVer.ts
+    ├── menuBuscar.ts
+    ├── menuEditar.ts
+    └── menuEliminar.ts
 
+Las dependencias van en una sola dirección: menus -> funcional / logica / validaciones -> dominio. El dominio no conoce a nadie, y solo menus/ e index.ts usan la consola.
 
--- 2. Instancia de la base de datos
+Cómo se aplica cada paradigma
+Programación orientada a objetos
+Tarea es una entidad que encapsula su estado y su comportamiento (actualizar, marcarEliminada, estaActiva). Es inmutable: todos sus campos son readonly y cada cambio devuelve una instancia nueva que conserva el mismo id.
+Dificultad es una clase abstracta con tres hijas (Facil, Media, Dificil). Cada una responde a los mismos mensajes (nombre, peso), y comparar y estrellas() se escriben una sola vez en la clase abstracta y se heredan.
+Polimorfismo en lugar de condicionales: ordenar por dificultad no usa if ni tablas de pesos. Se le pide a la dificultad que se compare con otra.
+Una clase por archivo, con una única responsabilidad cada una.
+Programación funcional
+Las operaciones sobre la lista (agregarTarea, eliminarTarea, editarTarea, filtrarActivas, buscarPorTitulo, filtrarPorEstado) reciben una lista y devuelven otra, sin modificar la original. Usan map, filter y spread, sin bucles.
+Funciones de orden superior: ordenarTareas recibe un comparador, invertir recibe un comparador y devuelve otro, y pipe recibe funciones.
+Composición: pipe (implementado con reduce) encadena filtrarActivas con el ordenamiento y con las búsquedas.
+Estadísticas con map y filter.
+Pureza e inyección de lo impuro: lo no determinista entra desde afuera. El UUID se genera únicamente en agregarTarea, y la fecha actual (ahora) se mira solo en los menús y viaja hacia abajo como parámetro. Por eso Tarea y casi todas las operaciones son puras. Lo impuro (UUID, reloj, disco, teclado y pantalla) está confinado en pocos puntos.
+Programación estructurada
+Validación de entradas (validaciones/): título, descripción y fecha AAAA-MM-DD. Nada entra al sistema sin pasar por una regla.
+Separación entre presentación y lógica de negocio: las funciones de formato devuelven texto y no imprimen. Los menús preguntan, delegan y muestran.
+Modularización, funciones de un único propósito y nombres descriptivos.
+Sin variables globales: la ruta del archivo y la lista de tareas se pasan por parámetro. La única variable que se reasigna es la lista de tareas dentro de main.
+Sin duplicación: una sola función base para pedir texto validado, y un solo módulo (listado.ts) para listar y elegir una tarea.
+Programación lógica (versión mínima)
 
-INSERT INTO Disciplinas VALUES (1, 'Kayak de travesía', 'No');
-INSERT INTO Disciplinas VALUES (2, 'Buceo', 'Sí');
-INSERT INTO Disciplinas VALUES (3, 'Remo olímpico', 'No');
-INSERT INTO Disciplinas VALUES (4, 'Vela ligera', 'Sí');
-INSERT INTO Disciplinas VALUES (5, 'Stand up paddle', 'No');
-INSERT INTO Disciplinas VALUES (6, 'Windsurf', 'Sí');
+Se incluyó una parte mínima, aplicada a reportes y consultas. Es una simulación en TypeScript: no usa un motor con unificación ni backtracking.
 
-INSERT INTO Equipamientos VALUES (1, 'Ergómetros de remo', 'Máquinas que simulan la remada para entrenar técnica y resistencia en seco.');
-INSERT INTO Equipamientos VALUES (2, 'Tanque de entrenamiento', 'Pileta profunda para las primeras inmersiones y prácticas de rescate.');
-INSERT INTO Equipamientos VALUES (3, 'Grúa de botado', 'Grúa para bajar y subir embarcaciones al agua desde el muelle.');
+Reglas (predicados): cada una responde sí o no sobre una tarea y tiene una sola idea: estaSinTerminar, esDificil, estaVencida.
+Reglas compuestas: se arman combinando las simples. estaAbierta = activa y sin terminar. esPrioridadAlta = abierta y (difícil o vencida).
+Consultas: aplican una regla sobre la lista con filter: tareasVencidas, tareasPrioridadAlta, tareasRelacionadas.
+Universo cerrado: si no hay nada que pruebe una condición, es falsa. Una tarea sin vencimiento no está vencida.
+En las reglas con varias condiciones, las más restrictivas van primero.
+Decisiones de diseño
+Eliminación lógica (soft delete): una tarea eliminada queda en el archivo con "eliminada": true y los menús la ocultan. Se conserva el historial. Por eso eliminarTarea y editarTarea reciben la lista completa y no solo las activas.
+ID único: UUID generado con randomUUID en agregarTarea. El modelo recibe el id ya resuelto, y el id se conserva en todas las versiones de una tarea.
+Guardado solo si hubo cambios: cada menú devuelve la misma lista si no cambió nada, y index.ts guarda solo cuando la referencia es distinta.
+Archivo inexistente vs. archivo dañado: si tareas.json no existe, se empieza con una lista vacía. Si existe pero está dañado, el programa avisa y termina sin tocar el archivo, para no sobrescribir los datos con una lista vacía.
+Tablas en lugar de switch: las opciones numéricas de los menús (estado, dificultad, orden, búsqueda y menú principal) se resuelven con tablas de búsqueda. En algunas el valor es una función.
+Formato del archivo de datos
+json
+[
+  {
+    "id": "3b241101-e2bb-4255-8caf-4136c566a962",
+    "titulo": "Comprar pan",
+    "descripcion": null,
+    "estado": "Pendiente",
+    "vencimiento": "2026-12-31",
+    "dificultad": "Difícil",
+    "creacion": "2026-11-29T00:00:00.000Z",
+    "ultimaEdicion": "2026-11-29T00:00:00.000Z",
+    "eliminada": false,
+    "relacionadas": []
+  }
+]
 
-INSERT INTO Sectores VALUES (1, 1, 'Abierto');
-INSERT INTO Sectores VALUES (2, 2, 'Abierto');
-INSERT INTO Sectores VALUES (3, 2, 'Abierto');
-INSERT INTO Sectores VALUES (4, 4, 'Abierto');
-INSERT INTO Sectores VALUES (5, 4, 'Cubierto');
-INSERT INTO Sectores VALUES (6, 4, 'Cubierto');
-INSERT INTO Sectores VALUES (7, 5, 'Cubierto');
+La dificultad se guarda por su nombre y las fechas como texto ISO. Al leer el archivo, serializacion.ts reconstruye los objetos Dificultad y los Date.
 
-INSERT INTO SectoresAbiertos VALUES (1, 'Costa Norte', 'Norte');
-INSERT INTO SectoresAbiertos VALUES (2, 'Bahía Sur', 'Sur');
-INSERT INTO SectoresAbiertos VALUES (3, 'Punta Este', 'Este');
-INSERT INTO SectoresAbiertos VALUES (4, 'Costa Norte', 'Oeste');
-
-INSERT INTO SectoresCubiertos VALUES (5, 1);
-INSERT INTO SectoresCubiertos VALUES (6, 2);
-INSERT INTO SectoresCubiertos VALUES (7, 3);
-
-INSERT INTO Entrenadores VALUES (28444555, 'Martín Gómez', NULL, 1);
-INSERT INTO Entrenadores VALUES (29888777, 'Camila Ruiz', 5005, 1);
-INSERT INTO Entrenadores VALUES (30111222, 'Lucía Fernández', 5001, 2);
-INSERT INTO Entrenadores VALUES (27999888, 'Diego Morales', 5003, 2);
-INSERT INTO Entrenadores VALUES (31555666, 'Tomás Acosta', 5004, 3);
-INSERT INTO Entrenadores VALUES (36777888, 'Joaquín Pérez', NULL, 4);
-INSERT INTO Entrenadores VALUES (35123456, 'Valentina Sosa', NULL, 5);
-INSERT INTO Entrenadores VALUES (33222111, 'Sofía Ramírez', 5002, 6);
-
-INSERT INTO Ensena VALUES (28444555, 1);
-INSERT INTO Ensena VALUES (28444555, 3);
-INSERT INTO Ensena VALUES (29888777, 2);
-INSERT INTO Ensena VALUES (29888777, 4);
-INSERT INTO Ensena VALUES (29888777, 5);
-INSERT INTO Ensena VALUES (30111222, 1);
-INSERT INTO Ensena VALUES (30111222, 4);
-INSERT INTO Ensena VALUES (27999888, 2);
-INSERT INTO Ensena VALUES (27999888, 4);
-INSERT INTO Ensena VALUES (31555666, 5);
-INSERT INTO Ensena VALUES (31555666, 6);
-INSERT INTO Ensena VALUES (36777888, 1);
-INSERT INTO Ensena VALUES (36777888, 5);
-INSERT INTO Ensena VALUES (35123456, 3);
-INSERT INTO Ensena VALUES (33222111, 2);
-
-INSERT INTO Turnos VALUES (1, 'Lunes', 'Mañana');
-INSERT INTO Turnos VALUES (2, 'Lunes', 'Tarde');
-INSERT INTO Turnos VALUES (3, 'Martes', 'Mañana');
-INSERT INTO Turnos VALUES (4, 'Martes', 'Tarde');
-INSERT INTO Turnos VALUES (5, 'Miércoles', 'Mañana');
-INSERT INTO Turnos VALUES (6, 'Miércoles', 'Tarde');
-INSERT INTO Turnos VALUES (7, 'Jueves', 'Mañana');
-INSERT INTO Turnos VALUES (8, 'Jueves', 'Tarde');
-INSERT INTO Turnos VALUES (9, 'Viernes', 'Mañana');
-INSERT INTO Turnos VALUES (10, 'Viernes', 'Tarde');
-INSERT INTO Turnos VALUES (11, 'Sábado', 'Mañana');
-INSERT INTO Turnos VALUES (12, 'Sábado', 'Tarde');
-INSERT INTO Turnos VALUES (13, 'Domingo', 'Mañana');
-INSERT INTO Turnos VALUES (14, 'Domingo', 'Tarde');
-
-INSERT INTO CubreTurno VALUES (28444555, 1);
-INSERT INTO CubreTurno VALUES (28444555, 5);
-INSERT INTO CubreTurno VALUES (28444555, 9);
-INSERT INTO CubreTurno VALUES (29888777, 2);
-INSERT INTO CubreTurno VALUES (29888777, 6);
-INSERT INTO CubreTurno VALUES (29888777, 11);
-INSERT INTO CubreTurno VALUES (30111222, 3);
-INSERT INTO CubreTurno VALUES (30111222, 7);
-INSERT INTO CubreTurno VALUES (30111222, 11);
-INSERT INTO CubreTurno VALUES (27999888, 4);
-INSERT INTO CubreTurno VALUES (27999888, 8);
-INSERT INTO CubreTurno VALUES (27999888, 12);
-INSERT INTO CubreTurno VALUES (31555666, 11);
-INSERT INTO CubreTurno VALUES (31555666, 13);
-INSERT INTO CubreTurno VALUES (36777888, 10);
-INSERT INTO CubreTurno VALUES (36777888, 13);
-INSERT INTO CubreTurno VALUES (35123456, 1);
-INSERT INTO CubreTurno VALUES (35123456, 5);
-INSERT INTO CubreTurno VALUES (33222111, 4);
-INSERT INTO CubreTurno VALUES (33222111, 8);
-
-INSERT INTO Socios VALUES (40111111, 'Ana Torres', 265711111);
-INSERT INTO Socios VALUES (40222222, 'Bruno Díaz', 265722222);
-INSERT INTO Socios VALUES (40333333, 'Carla Méndez', 265733333);
-INSERT INTO Socios VALUES (40444444, 'Darío López', 265744444);
-INSERT INTO Socios VALUES (40555555, 'Elena Castro', 265755555);
-INSERT INTO Socios VALUES (40666666, 'Facundo Ríos', 265766666);
-INSERT INTO Socios VALUES (40777777, 'Gabriela Paz', 265777777);
-INSERT INTO Socios VALUES (40888888, 'Hernán Vega', 265788888);
-INSERT INTO Socios VALUES (40999999, 'Inés Molina', 265799999);
-INSERT INTO Socios VALUES (41000000, 'Juan Ortiz', 265700000);
-
-INSERT INTO Reservas VALUES (1, '2026-11-23', '09:00', 40111111, 28444555);
-INSERT INTO Reservas VALUES (2, '2026-11-24', '09:00', 40222222, 30111222);
-INSERT INTO Reservas VALUES (3, '2026-11-28', '10:00', 40333333, 31555666);
-INSERT INTO Reservas VALUES (4, '2026-11-29', '11:00', 40444444, 36777888);
-INSERT INTO Reservas VALUES (5, '2026-12-01', '09:00', 40111111, 30111222);
-INSERT INTO Reservas VALUES (6, '2026-12-01', '16:00', 40222222, 27999888);
-INSERT INTO Reservas VALUES (7, '2026-12-01', '15:00', 40555555, 33222111);
-INSERT INTO Reservas VALUES (8, '2026-12-02', '10:00', 40333333, 28444555);
-INSERT INTO Reservas VALUES (9, '2026-12-02', '16:00', 40111111, 29888777);
-INSERT INTO Reservas VALUES (10, '2026-12-03', '10:00', 40444444, 30111222);
-INSERT INTO Reservas VALUES (11, '2026-12-03', '15:00', 40666666, 27999888);
-INSERT INTO Reservas VALUES (12, '2026-12-03', '16:00', 40222222, 33222111);
-INSERT INTO Reservas VALUES (13, '2026-12-04', '09:30', 40555555, 28444555);
-INSERT INTO Reservas VALUES (14, '2026-12-04', '16:00', 40777777, 36777888);
-INSERT INTO Reservas VALUES (15, '2026-12-05', '09:00', 40333333, 31555666);
-INSERT INTO Reservas VALUES (16, '2026-12-05', '10:00', 40888888, 29888777);
-INSERT INTO Reservas VALUES (17, '2026-12-05', '11:00', 40111111, 30111222);
-INSERT INTO Reservas VALUES (18, '2026-12-05', '11:00', 40222222, 30111222);
-INSERT INTO Reservas VALUES (19, '2026-12-05', '17:00', 40444444, 27999888);
-INSERT INTO Reservas VALUES (20, '2026-12-06', '10:00', 40666666, 31555666);
-INSERT INTO Reservas VALUES (21, '2026-12-07', '09:00', 40777777, 28444555);
-INSERT INTO Reservas VALUES (22, '2026-12-07', '15:00', 40333333, 29888777);
-INSERT INTO Reservas VALUES (23, '2026-12-09', '10:00', 40888888, 28444555);
-INSERT INTO Reservas VALUES (24, '2026-12-10', '09:00', 40555555, 30111222);
-INSERT INTO Reservas VALUES (25, '2026-12-10', '15:00', 40111111, 33222111);
-
-
--- 3. Consultas
-
--- C1. Para cada sector a cielo abierto, mostrar su código, su zona de costa y la cantidad
--- de reservas de diciembre de 2026 dictadas por los entrenadores asignados a ese sector.
--- Mostrar solo los sectores con más de dos reservas, de mayor a menor cantidad.
-SELECT SA.S_Cod, SA.SA_ZonaCosta, COUNT(R.R_Cod) AS CantReservas
-FROM SectoresAbiertos AS SA
-     INNER JOIN Entrenadores AS E ON E.S_Cod_TieneSector = SA.S_Cod
-     INNER JOIN Reservas AS R ON R.E_DNI_Dicta = E.E_DNI
-WHERE R.R_Fecha BETWEEN '2026-12-01' AND '2026-12-31'
-GROUP BY SA.S_Cod, SA.SA_ZonaCosta
-HAVING COUNT(R.R_Cod) > 2
-ORDER BY CantReservas DESC;
-
--- C2. Obtener DNI, nombre y teléfono de los socios que hicieron más reservas que el
--- promedio de reservas por socio, con su cantidad de reservas, de mayor a menor.
-SELECT S.SO_DNI, S.SO_NombreCompleto, S.SO_Telefono, COUNT(R.R_Cod) AS CantReservas
-FROM Socios AS S
-     INNER JOIN Reservas AS R ON R.SO_DNI_Asiste = S.SO_DNI
-GROUP BY S.SO_DNI, S.SO_NombreCompleto, S.SO_Telefono
-HAVING COUNT(R.R_Cod) > (SELECT COUNT(*) FROM Reservas) / (SELECT COUNT(*) FROM Socios)
-ORDER BY CantReservas DESC;
-
--- C3. Listar DNI y nombre de los entrenadores que enseñan tanto Buceo como Vela ligera.
-SELECT E.E_DNI, E.E_NombreCompleto
-FROM Entrenadores AS E
-     INNER JOIN Ensena AS N ON N.E_DNI_Ensena = E.E_DNI
-     INNER JOIN Disciplinas AS D ON D.D_Cod = N.D_Cod_Ensena
-WHERE D.D_Nombre = 'Buceo'
-  AND E.E_DNI IN (SELECT N2.E_DNI_Ensena
-                  FROM Ensena AS N2
-                       INNER JOIN Disciplinas AS D2 ON D2.D_Cod = N2.D_Cod_Ensena
-                  WHERE D2.D_Nombre = 'Vela ligera');
-
--- C4. Mostrar los días y franjas horarias en los que el sector 1 está libre, es decir,
--- en los que ningún entrenador asignado a ese sector tiene turno.
-SELECT T.T_Dia, T.T_Franja
-FROM Turnos AS T
-WHERE T.T_Cod NOT IN (SELECT C.T_Cod_CubreTurno
-                      FROM CubreTurno AS C
-                           INNER JOIN Entrenadores AS E ON E.E_DNI = C.E_DNI_CubreTurno
-                      WHERE E.S_Cod_TieneSector = 1)
-ORDER BY T.T_Cod;
-
--- C5. Listar todos los entrenadores con el tipo de sector que tienen asignado y la
--- cantidad de reservas que dictan, incluidos los que no tienen ninguna.
-SELECT E.E_DNI, E.E_NombreCompleto, S.S_Es AS TipoSector, COUNT(R.R_Cod) AS CantReservas
-FROM Entrenadores AS E
-     INNER JOIN Sectores AS S ON S.S_Cod = E.S_Cod_TieneSector
-     LEFT JOIN Reservas AS R ON R.E_DNI_Dicta = E.E_DNI
-GROUP BY E.E_DNI, E.E_NombreCompleto, S.S_Es
-ORDER BY CantReservas DESC;
+Limitaciones conocidas
+No hay una opción para restaurar una tarea eliminada. Los datos se conservan en el archivo, pero ningún menú las recupera.
+Al editar, dejar un campo vacío significa "no cambiar", por lo que no se puede borrar una descripción o un vencimiento, solo reemplazarlos.
+Las tareas relacionadas se consultan en un solo nivel, sin recursión.
+Si falla el guardado en disco (por ejemplo, por falta de permisos), el programa termina con el error.
+Si el archivo trae una dificultad inexistente, la tarea se carga como Fácil sin avisar.
+readonly no protege el interior de un Date: sigue siendo mutable si alguien llama a métodos como setFullYear sobre tarea.creacion.
+Tecnologías
+TypeScript
+Node.js (módulos ES)
+readline-sync para leer datos por consola
