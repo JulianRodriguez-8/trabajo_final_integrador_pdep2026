@@ -2,7 +2,7 @@
 // Es síncrona: el programa se queda esperando hasta que el usuario aprieta Enter
 import readlineSync from "readline-sync";
 // Las REGLAS de validación viven en validaciones/ (negocio). Acá solo las uso para decidir si repregunto
-import { tituloValido, descripcionValida, esFechaValida } from "../validaciones/validaciones.js";
+import { tituloValido, descripcionValida, esFechaValida, esFechaNoPasada } from "../validaciones/validaciones.js";
 
 // Convierte un texto vacío en null: las tareas guardan null cuando falta un dato opcional
 // Existe para no repetir este ternario en varios lados
@@ -62,12 +62,25 @@ export const pedirDescripcion = (): string | null =>
         "La descripción es demasiado larga."
     );
 
-// Pide el vencimiento: opcional, pero si lo escribe tiene que ser una fecha real AAAA-MM-DD
+
+
+// Fecha de hoy en AAAA-MM-DD con la hora de TU compu (no la de UTC, que en Argentina cambia de día a las 21)
+// "sv-SE" (sueco) escribe las fechas justo en ese formato
+const hoyLocal = (): string => new Date().toLocaleDateString("sv-SE");
+
+// Vencimiento válido = fecha real Y que no sea anterior a hoy
+// El reloj se lee acá (capa de menús) y se le pasa a la regla pura por parámetro
+export const esVencimientoValido = (texto: string): boolean =>
+    esFechaValida(texto) && esFechaNoPasada(texto, hoyLocal());
+
+
+
+
 export const pedirVencimiento = (): string | null =>
     pedirTextoOpcional(
         "Vencimiento AAAA-MM-DD (Enter si no tiene): ",
-        esFechaValida,
-        "Fecha inválida. Usá el formato AAAA-MM-DD con una fecha real, ej: 2026-12-31."
+        esVencimientoValido, // CAMBIÓ: antes era esFechaValida
+        "Fecha inválida o ya pasada. Usá AAAA-MM-DD desde hoy en adelante, ej: 2026-12-31."
     );
 
 // Pide un número y devuelve lo que hay en la tabla para ese número (estado, dificultad, comparador...)

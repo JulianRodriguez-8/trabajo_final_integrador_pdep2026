@@ -44,3 +44,9 @@ export const esFechaValida = (texto: string): boolean => {
     // Si lo que vuelve no es igual a lo que escribió el usuario, la fecha no existía
     return fecha.toISOString().slice(0, 10) === texto;
 };
+
+// ¿La fecha es hoy o futura? (una fecha que ya pasó no vale)
+// Las dos son texto AAAA-MM-DD: en ese formato, comparar texto = comparar fechas
+// "hoy" llega por parámetro (igual que en estaVencida), así la función sigue siendo pura
+export const esFechaNoPasada = (texto: string, hoy: string): boolean =>
+    texto >= hoy; // >= porque vencer HOY está permitido (estaVencida usa < hoy)

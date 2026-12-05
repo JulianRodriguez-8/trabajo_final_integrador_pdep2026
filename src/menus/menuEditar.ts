@@ -5,9 +5,9 @@ import type { CambiosTarea } from "../dominio/Tipos.js";
 // editarTarea cambia una tarea de la lista; filtrarActivas saca las eliminadas
 import { editarTarea, filtrarActivas } from "../funcional/gestionTareas.js";
 // Las REGLAS de validación (negocio): este menú solo las pasa a los prompts
-import { tituloValido, descripcionValida, esFechaValida } from "../validaciones/validaciones.js";
+import { tituloValido, descripcionValida } from "../validaciones/validaciones.js";
 // Los dos pedidos "opcionales": Enter (o 0) significa "dejar como está" y devuelven null
-import { pedirTextoOpcional, pedirOpcionOpcional } from "./prompts.js";
+import { pedirTextoOpcional, pedirOpcionOpcional, esVencimientoValido } from "./prompts.js";
 // Tablas: número elegido -> estado / objeto dificultad
 import { ESTADO_POR_OPCION, DIFICULTAD_POR_OPCION } from "./opciones.js";
 // Muestra la lista numerada y devuelve la tarea elegida (o null si eligió 0)
@@ -58,8 +58,8 @@ export const ejecutarMenuEditar = (tareas: readonly Tarea[]): readonly Tarea[] =
     );
     const vencimiento = pedirTextoOpcional(
         "Nuevo vencimiento AAAA-MM-DD (Enter para no cambiarlo): ",
-        esFechaValida,
-        "Fecha inválida. Usá el formato AAAA-MM-DD con una fecha real, ej: 2026-12-31."
+        esVencimientoValido, // CAMBIÓ: antes era esFechaValida
+        "Fecha inválida o ya pasada. Usá AAAA-MM-DD desde hoy en adelante, ej: 2026-12-31."
     );
 
     // Armo un objeto SOLO con lo que el usuario decidió cambiar
