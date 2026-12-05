@@ -1,5 +1,6 @@
 // readlineSync: lee lo que el usuario escribe en la terminal (el programa espera hasta el Enter)
 import readlineSync from "readline-sync";
+import { ejecutarMenuVencidas } from "./menus/menuVencidas.js";
 // Tarea solo como TIPO: acá no uso "new Tarea", solo la nombro en las firmas
 import type { Tarea } from "./dominio/Tarea.js";
 // Las dos únicas funciones que tocan el disco (async: devuelven promesas)
@@ -32,7 +33,11 @@ const ACCIONES: Record<number, Accion> = {
         return tareas;
     },
     4: ejecutarMenuEditar,    // devuelve una lista (la misma o una nueva)
-    5: ejecutarMenuEliminar   // ídem
+    5: ejecutarMenuEliminar,   // ídem
+    6: tareas => {
+        ejecutarMenuVencidas(tareas); // muestra las tareas vencidas
+        return tareas;                // la lista no cambió: devuelvo la misma
+    }
 };
 
 // main es async porque adentro uso await (leer y escribir el archivo son operaciones con promesas)
@@ -64,7 +69,7 @@ const main = async (): Promise<void> => {
     while (true) {
         console.log("\n=== GESTOR DE TAREAS ===");
         console.log(`Tareas activas: ${filtrarActivas(tareas).length}`); // cuenta solo las no eliminadas
-        console.log("1. Agregar\n2. Ver\n3. Buscar\n4. Editar\n5. Eliminar\n0. Salir");
+        console.log("1. Agregar\n2. Ver\n3. Buscar\n4. Editar\n5. Eliminar\n6.Ver listado de tareas vencidas\n0. Salir");
 
         // questionInt repite sola la pregunta si el usuario escribe algo que no es un número entero
         const opcion = readlineSync.questionInt("Elegi una opcion: ");
