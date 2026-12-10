@@ -49,10 +49,10 @@ const buscarEstado: Buscador = tareas => {
 
 // TABLA DE FUNCIONES: número elegido -> qué búsqueda ejecutar (reemplaza un if/switch)
 // El valor es la FUNCIÓN misma, sin paréntesis: todavía no se ejecuta
-const BUSCADORES: Record<number, Buscador> = {
+const BUSCADORES: Record<number, Buscador> = Object.freeze({
     1: buscarTitulo,
     2: buscarEstado
-};
+});
 
 // Menú principal de búsqueda
 // Devuelve void (nada) porque buscar NO cambia las tareas: index.ts no tiene que reasignar ni guardar
@@ -75,7 +75,7 @@ export const ejecutarMenuBuscar = (tareas: readonly Tarea[]): void => {
     }
 
     // BUSCADORES[opcion] es la función; los paréntesis con (tareas) la EJECUTAN y dan el resultado
-    const encontradas = BUSCADORES[opcion](tareas);
+    const encontradas =  BUSCADORES[opcion](tareas);
 
     // El orden de estos dos chequeos importa: TypeScript no deja usar .length si todavía puede ser null
     if (encontradas === null) {

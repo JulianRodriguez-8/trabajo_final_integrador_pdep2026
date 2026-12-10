@@ -20,7 +20,7 @@ type Accion = (tareas: readonly Tarea[]) => readonly Tarea[];
 
 // TABLA DE ACCIONES: número elegido -> qué menú ejecutar (reemplaza el switch de tu TP4)
 // Los valores son FUNCIONES, sin paréntesis: todavía no se ejecutan
-const ACCIONES: Record<number, Accion> = {
+const ACCIONES: Record<number, Accion> = Object.freeze<Record<number, Accion>>({
     1: ejecutarMenuAgregar,   // ya devuelve una lista, entra directo en la tabla
     // ver y buscar devuelven void (no cambian nada), así que no encajan en el tipo Accion
     // Por eso van envueltas en una flecha: ejecuta el menú y después devuelve la misma lista
@@ -38,7 +38,7 @@ const ACCIONES: Record<number, Accion> = {
         ejecutarMenuVencidas(tareas); // muestra las tareas vencidas
         return tareas;                // la lista no cambió: devuelvo la misma
     }
-};
+});
 
 // main es async porque adentro uso await (leer y escribir el archivo son operaciones con promesas)
 // Promise<void> = "te prometo avisarte cuando termine, pero no te devuelvo ningún dato"

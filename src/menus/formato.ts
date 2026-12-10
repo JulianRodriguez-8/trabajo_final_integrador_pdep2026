@@ -3,8 +3,7 @@ import type { Tarea } from "../dominio/Tarea.js";
 // ItemEstadistica solo como TIPO: es el renglón { categoria, cantidad, porcentaje } de estadisticas.ts
 import type { ItemEstadistica } from "../funcional/estadisticas.js";
 
-// Texto que se muestra cuando una tarea no tiene relacionadas
-const SIN_RELACIONADAS = "Ninguna";
+
 
 // UNA línea por tarea, para los listados. Ej: "1. Comprar pan | Pendiente | ★★☆"
 // "posicion" es el número que se le muestra al usuario en la lista (lo pone el menú)
@@ -30,7 +29,7 @@ export const formatearDetalle = (tarea: Tarea): string =>
         // bonus 3: la última edición se muestra acá
         `Última edición: ${tarea.ultimaEdicion.toLocaleString("es-AR")}`,
         // si la lista de ids está vacía muestro "Ninguna"; si no, los ids separados por coma
-        `Relacionadas: ${tarea.relacionadas.length === 0 ? SIN_RELACIONADAS : tarea.relacionadas.join(", ")}`
+      
     ].join("\n"); // join("\n") pega todas las líneas, una debajo de otra
 
 // UNA línea por renglón de estadística. Ej: "Pendiente: 2 (50.0%)"

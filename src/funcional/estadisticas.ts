@@ -7,8 +7,8 @@ export interface ItemEstadistica {
     porcentaje: number;
 }
 
-const ESTADOS: readonly EstadoTarea[] = ["Pendiente", "En curso", "Terminada", "Cancelada"];
-const DIFICULTADES: readonly DificultadTarea[] = ["Fácil", "Media", "Difícil"];
+const ESTADOS: readonly EstadoTarea[] = Object.freeze(["Pendiente", "En curso", "Terminada", "Cancelada"]);
+const DIFICULTADES: readonly DificultadTarea[] = Object.freeze(["Fácil", "Media", "Difícil"]);
 
 export const totalTareas = (tareas: readonly Tarea[]): number => tareas.length;
 

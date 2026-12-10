@@ -13,28 +13,28 @@ import { porTitulo, porVencimiento, porCreacion, porDificultad } from "../funcio
 
 // Número que elige el usuario -> estado
 // Record<number, EstadoTarea> = "claves numéricas, valores de tipo EstadoTarea"
-export const ESTADO_POR_OPCION: Record<number, EstadoTarea> = {
+export const ESTADO_POR_OPCION: Record<number, EstadoTarea> = Object.freeze({ 
     1: "Pendiente",   // si el usuario elige 1, el estado es "Pendiente"
     2: "En curso",
     3: "Terminada",
     4: "Cancelada"
-};
+})  ;
 
 // Número que elige el usuario -> objeto dificultad
 // Acá los valores son OBJETOS, por eso uso "new"
 // Como Facil, Media y Dificil son inmutables, compartir la misma instancia no da problemas
-export const DIFICULTAD_POR_OPCION: Record<number, Dificultad> = {
+export const DIFICULTAD_POR_OPCION: Record<number, Dificultad> = Object.freeze({ 
     1: new Facil(),
     2: new Media(),
     3: new Dificil()
-};
+})  ;
 
 // Número que elige el usuario -> criterio de orden
 // Acá el valor es una FUNCIÓN: va el nombre solo, SIN paréntesis
 // porTitulo es la función; porTitulo() la ejecutaría en ese momento y guardaría su resultado
-export const COMPARADOR_POR_OPCION: Record<number, Comparador> = {
+export const COMPARADOR_POR_OPCION: Record<number, Comparador> = Object.freeze({
     1: porTitulo,        // alfabético
     2: porVencimiento,   // por fecha de vencimiento
     3: porCreacion,      // por fecha de creación
     4: porDificultad     // de fácil a difícil
-};
+})  ;

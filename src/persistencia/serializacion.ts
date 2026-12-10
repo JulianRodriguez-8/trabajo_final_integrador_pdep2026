@@ -21,16 +21,16 @@ export interface TareaJSON {
     creacion: string;                  // en el archivo la fecha es un texto, no un Date
     ultimaEdicion: string;             // idem
     eliminada: boolean;                // true/false
-    relacionadas: readonly string[];   // lista de ids: ya son texto, viajan sin conversión
+    
 }
 
 // Tabla de búsqueda: dado un nombre, devuelve el objeto dificultad que corresponde
 // Se usa al LEER el archivo (reemplaza un if/switch largo)
-const DIFICULTAD_POR_NOMBRE: Record<string, Dificultad> = {
+const DIFICULTAD_POR_NOMBRE: Record<string, Dificultad> = Object.freeze({ 
     "Fácil": new Facil(),       // si el archivo dice "Fácil", uso este objeto
     "Media": new Media(),       // si dice "Media", este
     "Difícil": new Dificil()    // si dice "Difícil", este
-};
+});
 
 // GUARDAR: convierte una Tarea en un objeto simple que JSON sí sabe guardar
 export const tareaAJson = (tarea: Tarea): TareaJSON => ({
@@ -43,7 +43,7 @@ export const tareaAJson = (tarea: Tarea): TareaJSON => ({
     creacion: tarea.creacion.toISOString(),        // Date -> texto, ej: "2026-11-29T00:00:00.000Z"
     ultimaEdicion: tarea.ultimaEdicion.toISOString(), // idem
     eliminada: tarea.eliminada,                    // true/false: pasa igual
-    relacionadas: tarea.relacionadas               // lista de textos: pasa igual
+    
 });
 
 // LEER: reconstruye una Tarea de verdad a partir de lo que vino del archivo
@@ -58,5 +58,5 @@ export const jsonATarea = (json: TareaJSON): Tarea =>
         creacion: new Date(json.creacion),                  // texto -> Date nuevo
         ultimaEdicion: new Date(json.ultimaEdicion),        // texto -> Date nuevo
         eliminada: json.eliminada,                          // true/false: pasa igual
-        relacionadas: json.relacionadas                     // lista de textos: pasa igual
+        
     });

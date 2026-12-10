@@ -3,7 +3,7 @@ export type EstadoTarea = "Pendiente" | "En curso" | "Terminada" | "Cancelada"; 
 export type DificultadTarea = "Fácil" | "Media" | "Difícil"; // Define los únicos valores permitidos para la dificultad
 /** Campos que se pueden modificar al editar una tarea (todos opcionales). */
 export type CambiosTarea = Partial<
-        Pick<DatosTarea, "titulo" | "descripcion" | "estado" | "vencimiento" | "dificultad" | "relacionadas">
+        Pick<DatosTarea, "titulo" | "descripcion" | "estado" | "vencimiento" | "dificultad">
 >;
 export interface DatosTarea { // Contrato de tipos para los datos que se pasan al crear una tarea
     id: string; // (corregido) ID único ya resuelto por quien crea la tarea (capa de negocio)el uuid se asigna cuando creo la tarea en el nuevatarea
@@ -15,5 +15,4 @@ export interface DatosTarea { // Contrato de tipos para los datos que se pasan a
     creacion: Date;
 	ultimaEdicion: Date;
     eliminada?: boolean; // Bandera opcional para eliminación lógica (soft delete)
-    relacionadas?: readonly string[]; // ids de otras tareas relacionadas (opcional; si falta, queda vacía)
 }

@@ -11,8 +11,7 @@ export class Tarea { // Declara la clase Tarea en POO basada en clases
     readonly creacion: Date; // Momento en que se creó la tarea (solo lectura)
     readonly ultimaEdicion: Date; // Momento del último cambio (solo lectura)
     readonly eliminada: boolean; // true si está dada de baja lógicamente, false si está activa
-    readonly relacionadas: readonly string[]; // ids de las tareas relacionadas (solo ids, no tareas completas)
-
+   
     constructor(datos: DatosTarea) { // Se ejecuta al hacer new Tarea(datos)
         this.id = datos.id; // (corregido) Conserva el id recibido; no genera ninguno
         this.titulo = datos.titulo; // Asigna el título recibido
@@ -24,7 +23,8 @@ export class Tarea { // Declara la clase Tarea en POO basada en clases
         this.creacion = datos.creacion;
 	   this.ultimaEdicion = datos.ultimaEdicion; // Si no viene ultimaEdicion, toma la fecha/hora actual
         this.eliminada = datos.eliminada ?? false; // Si no viene eliminada, empieza en false (activa)
-        this.relacionadas = datos.relacionadas ?? [];   // si no vino, una lista vacía (sin relaciones)
+        
+        Object.freeze(this); // congela la tarea: desde acá nadie puede cambiarle un campo
     }
 
        marcarEliminada(ahora: Date): Tarea { // Recibe la fecha actual desde afuera: ya no depende del reloj del sistema

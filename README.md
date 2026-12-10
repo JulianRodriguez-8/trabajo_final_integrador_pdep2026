@@ -49,8 +49,8 @@ npm start          # ejecuta dist/index.js
 | Eliminar tarea (eliminación lógica, con confirmación) | `funcional/gestionTareas.ts` | Sí |
 | Persistencia en `tareas.json` | `persistencia/` | Automática |
 | Estadísticas por estado y por dificultad | `funcional/estadisticas.ts` | _Pendiente de conectar_ |
-| Consultas: vencidas, prioridad alta, relacionadas | `logica/reglas.ts` | _Pendiente de conectar_ |
-| Relacionar tareas entre sí | `funcional/gestionTareas.ts` (`editarTarea`) | _Pendiente de conectar_ |
+| Consultas: vencidas `logica/reglas.ts` | _Pendiente de conectar_ |
+
 
 > Las funciones marcadas como pendientes ya están escritas y probadas por separado en su módulo. Falta únicamente agregar su opción al menú principal.
 
@@ -141,7 +141,7 @@ Se incluyó una parte mínima, aplicada a **reportes y consultas**. Es una **sim
 
 - **Reglas (predicados):** cada una responde sí o no sobre una tarea y tiene una sola idea: `estaSinTerminar`, `esDificil`, `estaVencida`.
 - **Reglas compuestas:** se arman combinando las simples. `estaAbierta` = activa y sin terminar. `esPrioridadAlta` = abierta y (difícil o vencida).
-- **Consultas:** aplican una regla sobre la lista con `filter`: `tareasVencidas`, `tareasPrioridadAlta`, `tareasRelacionadas`.
+- **Consultas:** aplican una regla sobre la lista con `filter`: `tareasVencidas`
 - **Universo cerrado:** si no hay nada que pruebe una condición, es falsa. Una tarea sin vencimiento no está vencida.
 - En las reglas con varias condiciones, las más restrictivas van primero.
 
@@ -169,7 +169,7 @@ Se incluyó una parte mínima, aplicada a **reportes y consultas**. Es una **sim
     "creacion": "2026-11-29T00:00:00.000Z",
     "ultimaEdicion": "2026-11-29T00:00:00.000Z",
     "eliminada": false,
-    "relacionadas": []
+    
   }
 ]
 ```
@@ -182,7 +182,7 @@ La dificultad se guarda por su nombre y las fechas como texto ISO. Al leer el ar
 
 - No hay una opción para **restaurar** una tarea eliminada. Los datos se conservan en el archivo, pero ningún menú las recupera.
 - Al editar, dejar un campo vacío significa "no cambiar", por lo que **no se puede borrar** una descripción o un vencimiento, solo reemplazarlos.
-- Las tareas relacionadas se consultan en **un solo nivel**, sin recursión.
+
 - Si falla el guardado en disco (por ejemplo, por falta de permisos), el programa termina con el error.
 - Si el archivo trae una dificultad inexistente, la tarea se carga como Fácil sin avisar.
 - `readonly` no protege el interior de un `Date`: sigue siendo mutable si alguien llama a métodos como `setFullYear` sobre `tarea.creacion`.

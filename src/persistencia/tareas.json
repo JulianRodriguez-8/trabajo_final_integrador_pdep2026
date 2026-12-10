@@ -8,8 +8,7 @@
     "dificultad": "Fácil",
     "creacion": "2026-12-03T01:43:26.465Z",
     "ultimaEdicion": "2026-12-03T01:43:26.465Z",
-    "eliminada": false,
-    "relacionadas": []
+    "eliminada": false
   },
   {
     "id": "6375687a-3670-4dbc-9ffa-1ef08cae2e86",
@@ -20,8 +19,7 @@
     "dificultad": "Media",
     "creacion": "2026-12-03T01:47:39.233Z",
     "ultimaEdicion": "2026-12-03T01:47:39.233Z",
-    "eliminada": false,
-    "relacionadas": []
+    "eliminada": false
   },
   {
     "id": "0e93e2c9-2279-471e-8e8d-4d0f86ab5b4d",
@@ -32,7 +30,17 @@
     "dificultad": "Fácil",
     "creacion": "2026-12-05T20:10:33.146Z",
     "ultimaEdicion": "2026-12-05T20:11:31.905Z",
-    "eliminada": false,
-    "relacionadas": []
+    "eliminada": false
+  },
+  {
+    "id": "7cd9f7fd-3663-4ae7-bfa3-feab3ffd8b16",
+    "titulo": "belluschi",
+    "descripcion": "ambidiestro",
+    "estado": "En curso",
+    "vencimiento": "2026-12-23",
+    "dificultad": "Media",
+    "creacion": "2026-12-10T14:38:33.269Z",
+    "ultimaEdicion": "2026-12-10T14:38:33.269Z",
+    "eliminada": false
   }
 ]

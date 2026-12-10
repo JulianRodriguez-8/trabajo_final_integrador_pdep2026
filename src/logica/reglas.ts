@@ -7,14 +7,14 @@ import { Dificil } from "../dominio/dificultad/Dificil.js";
 
 // Los estados en los que una tarea todavía NO terminó
 // "Terminada" y "Cancelada" quedan afuera a propósito
-const ESTADOS_SIN_TERMINAR: readonly EstadoTarea[] = ["Pendiente", "En curso"];
+const ESTADOS_SIN_TERMINAR: readonly EstadoTarea[] = Object.freeze(["Pendiente", "En curso"]);
 
 // ============================================================
 // REGLAS SIMPLES: cada una responde UNA pregunta sobre UNA tarea
 // ============================================================
 
 // ¿La tarea todavía no terminó? Mira solo el estado
-export const estaSinTerminar = (tarea: Tarea): boolean =>
+export const estaSinTerminar = (tarea: Tarea): boolean => 
     // includes responde true si la lista contiene ese estado
     ESTADOS_SIN_TERMINAR.includes(tarea.estado);
 
