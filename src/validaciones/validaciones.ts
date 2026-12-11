@@ -1,18 +1,17 @@
-// Límites como constantes con nombre, para no repetir "números mágicos" en el código
-const MAX_TITULO = 100;        // un título puede tener hasta 100 caracteres
-const MAX_DESCRIPCION = 500;   // una descripción puede tener hasta 500 caracteres
 
-// Responde true si el título sirve: no vacío (ignorando espacios) y no demasiado largo
+const MAX_TITULO = 100;        
+const MAX_DESCRIPCION = 500;   
+
+
 export const tituloValido = (titulo: string): boolean => {
-    const sinEspacios = titulo.trim();               // trim() saca los espacios de los extremos: "  hola " -> "hola"
-    return sinEspacios !== "" && sinEspacios.length <= MAX_TITULO; // true solo si NO está vacío Y no se pasa del límite
+    const sinEspacios = titulo.trim();               
+    return sinEspacios !== "" && sinEspacios.length <= MAX_TITULO; 
 };
 
-// Responde true si la descripción sirve: puede estar vacía, pero no pasarse del límite
 export const descripcionValida = (descripcion: string): boolean =>
-    descripcion.length <= MAX_DESCRIPCION;           // vacía mide 0, así que pasa sola: no hace falta un caso aparte
+    descripcion.length <= MAX_DESCRIPCION;           
 
-// Responde true si el texto es una fecha real con formato AAAA-MM-DD
+
 export const esFechaValida = (texto: string): boolean => {
 
     // PASO 1: ¿el texto tiene la forma correcta?
@@ -26,7 +25,7 @@ export const esFechaValida = (texto: string): boolean => {
     // .test(texto) -> pregunta "¿este texto encaja en el molde?" y responde true o false
     const tieneFormato = /^\d{4}-\d{2}-\d{2}$/.test(texto);
     if (!tieneFormato) {
-        return false;                                // si ni tiene la forma, corto acá y no sigo (ej: "mañana", "31/12/2026")
+        return false;    
     }
 
     // PASO 2: ¿JavaScript logra entenderlo como fecha?
@@ -35,18 +34,18 @@ export const esFechaValida = (texto: string): boolean => {
     // NaN significa "Not a Number" (no es un número)
     // Number.isNaN(x) -> devuelve true si x es NaN. No se usa "=== NaN" porque en JavaScript NaN === NaN da false (rareza del lenguaje)
     if (Number.isNaN(fecha.getTime())) {
-        return false;                                // ej: "2026-13-45" (el mes 13 no existe)
+        return false;                               
     }
 
-    // PASO 3: el "ida y vuelta". JavaScript "corrige" fechas imposibles: "2026-02-30" lo corre al 2 de marzo
-    // toISOString() convierte la fecha en texto estándar: "2026-03-02T00:00:00.000Z"
-    // .slice(0, 10) corta el texto desde la posición 0 hasta la 10 (la 10 no entra): se queda con "2026-03-02"
-    // Si lo que vuelve no es igual a lo que escribió el usuario, la fecha no existía
+    
+   
+    // .slice(0, 10) corta el texto desde la posición 0 hasta la 10
+   
     return fecha.toISOString().slice(0, 10) === texto;
 };
 
-// ¿La fecha es hoy o futura? (una fecha que ya pasó no vale)
-// Las dos son texto AAAA-MM-DD: en ese formato, comparar texto = comparar fechas
+
+
 // "hoy" llega por parámetro (igual que en estaVencida), así la función sigue siendo pura
 export const esFechaNoPasada = (texto: string, hoy: string): boolean =>
-    texto >= hoy; // >= porque vencer HOY está permitido (estaVencida usa < hoy)
+    texto >= hoy; 
