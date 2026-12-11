@@ -21,6 +21,7 @@ export const esDificil = (tarea: Tarea): boolean =>
     tarea.dificultad instanceof Dificil;
 
 
+// "hoy" llega por parámetro: la regla es pura, no mira el reloj
 export const estaVencida = (tarea: Tarea, hoy: string): boolean =>
     tarea.vencimiento !== null && tarea.vencimiento < hoy;      
 
