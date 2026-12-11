@@ -49,11 +49,11 @@ export const pedirDescripcion = (): string | null =>
         "La descripción es demasiado larga."
     );
 
-// Hoy en AAAA-MM-DD con la hora de tu compu (UTC cambia de día a las 21 en Argentina)
+
 // "sv-SE" (sueco) escribe la fecha justo en ese formato. Lee el reloj: es impura
 const hoyLocal = (): string => new Date().toLocaleDateString("sv-SE");
 
-// Fecha real Y no anterior a hoy. El reloj se lee acá y se pasa a la regla pura por parámetro
+//El reloj se lee acá y se pasa a la regla pura por parámetro
 export const esVencimientoValido = (texto: string): boolean =>
     esFechaValida(texto) && esFechaNoPasada(texto, hoyLocal());
 
