@@ -1,47 +1,37 @@
-// Tarea solo como TIPO: acá no uso "new Tarea", solo la nombro en las firmas
-import type { Tarea } from "../dominio/Tarea.js";
-// agregarTarea es la función de negocio: genera el id, crea la Tarea y arma la lista nueva
-import { agregarTarea } from "../funcional/gestionTareas.js";
-// Los cuatro pedidos al usuario (ya validan y repreguntan solos)
+import type { Tarea } from "../dominio/Tarea.js";                // import type: solo se usa como tipo
+import { agregarTarea } from "../funcional/gestionTareas.js";   // la lógica de negocio vive en funcional/
 import { pedirTitulo, pedirDescripcion, pedirVencimiento, pedirOpcion } from "./prompts.js";
-// Las tablas que traducen el número elegido en un estado o en un objeto dificultad
 import { ESTADO_POR_OPCION, DIFICULTAD_POR_OPCION } from "./opciones.js";
 
-// Pide los datos de una tarea nueva y devuelve la lista CON la tarea agregada
-// Recibe la lista por parámetro y devuelve otra: no modifica la original (aislamiento de datos)
+// Pide los datos y devuelve la lista CON la tarea nueva (no modifica la original)
 export const ejecutarMenuAgregar = (tareas: readonly Tarea[]): readonly Tarea[] => {
-    console.log("\n=== AGREGAR TAREA ==="); // "\n" deja una línea en blanco antes del título
+    console.log("\n=== AGREGAR TAREA ==="); // "\n" deja una línea en blanco antes
 
-    // Cada pedido ya valida y repregunta si el usuario se equivoca: acá llegan datos confiables
-    const titulo = pedirTitulo();             // string, obligatorio
+    // Cada pedir... valida y repregunta solo: acá llegan datos confiables
+    const titulo = pedirTitulo();
     const descripcion = pedirDescripcion();   // string o null (Enter = null)
 
-    // pedirOpcion recibe la pregunta y la tabla; devuelve el valor de la tabla para el número elegido
-    // Con ESTADO_POR_OPCION devuelve un EstadoTarea; con DIFICULTAD_POR_OPCION, un objeto Dificultad
+    // pedirOpcion devuelve lo que la tabla tiene para el número elegido
     const estado = pedirOpcion(
         "Estado (1 Pendiente, 2 En curso, 3 Terminada, 4 Cancelada): ",
-        ESTADO_POR_OPCION
+        ESTADO_POR_OPCION                      // devuelve un EstadoTarea
     );
     const dificultad = pedirOpcion(
         "Dificultad (1 Fácil ★☆☆, 2 Media ★★☆, 3 Difícil ★★★): ",
-        DIFICULTAD_POR_OPCION
+        DIFICULTAD_POR_OPCION                  // devuelve un objeto Dificultad
     );
 
-    const vencimiento = pedirVencimiento();   // string AAAA-MM-DD o null (Enter = null)
+    const vencimiento = pedirVencimiento();   // "AAAA-MM-DD" o null
 
     const resultado = agregarTarea(
-        tareas, // la lista actual
-        // Forma corta: { titulo } equivale a { titulo: titulo }
-        // No paso id ni fechas: las pone agregarTarea (por eso su tipo los saca con Omit)
+        tareas,
+        // { titulo } es lo mismo que { titulo: titulo }
+        // Sin id ni fechas: las pone agregarTarea (por eso su tipo usa Omit)
         { titulo, descripcion, estado, dificultad, vencimiento },
-        // El reloj se mira ACÁ y recién DESPUÉS de pedir los datos:
-        // si lo mirara al principio, la fecha de creación sería de cuando el usuario empezó a tipear
-        new Date()
+        new Date() // el reloj se lee acá, después de pedir todo: así la creación es el momento de guardar
     );
 
-    // tareaCreada sirve para mostrar el id (el usuario lo ve, pero no lo tipea)
-    console.log(`Tarea agregada. ID: ${resultado.tareaCreada.id}`);
+    console.log(`Tarea agregada. ID: ${resultado.tareaCreada.id}`); // el id se muestra, el usuario no lo escribe
 
-    // listaActualizada es la lista nueva: index.ts decide qué hacer con ella (reemplazar y guardar)
-    return resultado.listaActualizada;
+    return resultado.listaActualizada; // index.ts decide qué hacer: reemplazar y guardar
 };

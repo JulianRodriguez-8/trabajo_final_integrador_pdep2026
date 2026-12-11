@@ -1,47 +1,35 @@
-// Tarea solo como TIPO: acá no uso "new Tarea", solo la nombro en las firmas
 import type { Tarea } from "../dominio/Tarea.js";
-// CambiosTarea solo como TIPO: los campos que se pueden editar, todos opcionales
 import type { CambiosTarea } from "../dominio/Tipos.js";
-// editarTarea cambia una tarea de la lista; filtrarActivas saca las eliminadas
 import { editarTarea, filtrarActivas } from "../funcional/gestionTareas.js";
-// Las REGLAS de validación (negocio): este menú solo las pasa a los prompts
 import { tituloValido, descripcionValida } from "../validaciones/validaciones.js";
-// Los dos pedidos "opcionales": Enter (o 0) significa "dejar como está" y devuelven null
 import { pedirTextoOpcional, pedirOpcionOpcional, esVencimientoValido } from "./prompts.js";
-// Tablas: número elegido -> estado / objeto dificultad
 import { ESTADO_POR_OPCION, DIFICULTAD_POR_OPCION } from "./opciones.js";
-// Muestra la lista numerada y devuelve la tarea elegida (o null si eligió 0)
 import { elegirTarea } from "./listado.js";
-// Devuelve el texto del detalle completo de una tarea
 import { formatearDetalle } from "./formato.js";
 
-// Pide los cambios de una tarea y devuelve la lista con esa tarea actualizada
-// Devuelve la lista (y no void) porque editar SÍ cambia las tareas: index.ts la reemplaza y la guarda
+// Devuelve la lista (no void): editar cambia las tareas y index.ts las guarda
 export const ejecutarMenuEditar = (tareas: readonly Tarea[]): readonly Tarea[] => {
     console.log("\n=== EDITAR TAREA ===");
 
-    // Las activas son las únicas que se pueden elegir para editar
     const activas = filtrarActivas(tareas);
     if (activas.length === 0) {
         console.log("No hay tareas para editar.");
-        return tareas; // devuelvo la MISMA lista: no cambió nada
+        return tareas; // la MISMA lista: index.ts ve que no cambió y no guarda
     }
 
-    // El usuario elige por posición en la lista de activas; nunca tipea el UUID
     const elegida = elegirTarea(activas);
     if (elegida === null) {
-        return tareas; // eligió 0 (volver): nada cambia
+        return tareas;
     }
 
-    // Muestro cómo está hoy la tarea, para que el usuario vea qué va a cambiar
     console.log("\n" + formatearDetalle(elegida));
     console.log("Enter (o 0 en las opciones) deja el campo como está.");
 
-    // Cada pedido devuelve el valor nuevo, o null si el usuario no quiso cambiarlo
+    // null = el usuario no quiso cambiar ese campo
     const titulo = pedirTextoOpcional(
         "Nuevo título (Enter para no cambiarlo): ",
         tituloValido,
-        "El título es demasiado largo." // vacío ya no es error acá: significa "no cambiar"
+        "El título es demasiado largo."
     );
     const descripcion = pedirTextoOpcional(
         "Nueva descripción (Enter para no cambiarla): ",
@@ -58,33 +46,28 @@ export const ejecutarMenuEditar = (tareas: readonly Tarea[]): readonly Tarea[] =
     );
     const vencimiento = pedirTextoOpcional(
         "Nuevo vencimiento AAAA-MM-DD (Enter para no cambiarlo): ",
-        esVencimientoValido, // CAMBIÓ: antes era esFechaValida
+        esVencimientoValido,
         "Fecha inválida o ya pasada. Usá AAAA-MM-DD desde hoy en adelante, ej: 2026-12-31."
     );
 
-    // Armo un objeto SOLO con lo que el usuario decidió cambiar
-    // Empieza vacío: CambiosTarea tiene todos los campos opcionales, así que {} es válido
+    // Solo lo que se quiere cambiar. {} es válido: todos los campos son opcionales
+    // Mutación local, sobre un objeto que todavía no salió del menú
     const cambios: CambiosTarea = {};
-    // Dentro de cada if, TypeScript sabe que el valor ya NO es null (se llama "narrowing")
-    // Asignar propiedades a un objeto local que estoy armando es aceptable acá: es la capa de presentación
-    if (titulo !== null) { cambios.titulo = titulo; }
+    if (titulo !== null) { cambios.titulo = titulo; }   // dentro del if, TS sabe que ya no es null (narrowing)
     if (descripcion !== null) { cambios.descripcion = descripcion; }
     if (estado !== null) { cambios.estado = estado; }
     if (dificultad !== null) { cambios.dificultad = dificultad; }
     if (vencimiento !== null) { cambios.vencimiento = vencimiento; }
 
-    // Object.keys devuelve la lista de claves del objeto; si está vacía, no se cambió nada
-    if (Object.keys(cambios).length === 0) {
+    if (Object.keys(cambios).length === 0) { // sin claves = no se cambió nada
         console.log("No se ingresaron cambios.");
-        return tareas; // devuelvo la MISMA lista: no hace falta guardar nada
+        return tareas;
     }
 
-    // editarTarea recibe TODAS las tareas (no solo las activas): si recibiera solo las activas,
-    // devolvería una lista sin las eliminadas y se perdería el historial del soft delete
-    // El id sale de "elegida": el usuario eligió por posición y la tarea ya trae su id
-    // new Date() se mira ACÁ y recién DESPUÉS de pedir los datos (como en menuAgregar)
+    // Todas las tareas, no solo las activas: si no, se perderían las eliminadas (soft delete)
+    // El reloj se lee acá, después de pedir los datos
     const nuevaLista = editarTarea(tareas, elegida.id, cambios, new Date());
 
     console.log("Tarea actualizada.");
-    return nuevaLista; // lista nueva: la original no se tocó
+    return nuevaLista;
 };
