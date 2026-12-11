@@ -1,20 +1,19 @@
-import readlineSync from "readline-sync"; // síncrona: el programa espera hasta el Enter
-// Las reglas viven en validaciones/ (negocio): acá solo decido si repregunto
+import readlineSync from "readline-sync";
 import { tituloValido, descripcionValida, esFechaValida, esFechaNoPasada } from "../validaciones/validaciones.js";
 
-// "" -> null: las tareas guardan null cuando falta un dato opcional
+// las tareas guardan null cuando falta un dato opcional
 const aNullSiVacio = (texto: string): string | null =>
     texto === "" ? null : texto;
 
-// Base: repregunta hasta que el texto cumpla la regla. Las demás la reutilizan
+// Base de todas las preguntas: repregunta hasta que el texto cumpla la regla. 
 const pedirTextoValido = (
     pregunta: string,
     esValido: (texto: string) => boolean, // la regla llega como función (orden superior)
-    mensajeError: string
+    mensajeError: string //si se equivoca
 ): string => {
-    // while(true) + return: el return corta cuando es válido. Imperativo a propósito: leer el teclado es impuro
+    // while(true) + return: el return corta cuando es válido
     while (true) {
-        const texto = readlineSync.question(pregunta).trim(); // trim una sola vez, acá: todas las reglas reciben texto limpio
+        const texto = readlineSync.question(pregunta).trim(); // trim saca los espacios
         if (esValido(texto)) {
             return texto;
         }
